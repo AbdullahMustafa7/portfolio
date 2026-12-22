@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { site } from "@/lib/site";
+import { useEffect, type ReactNode } from "react";
+import { repos, site } from "@/lib/site";
 import { startScrollEngine } from "@/lib/scroll-engine";
 
 // Deterministic transit light curve for the TRANSIT panel.
@@ -31,6 +31,18 @@ const vulnhoundLines: [string, string?][] = [
   ["vulnhound report -f md,html,pdf,sarif -o acme/report -P acme"],
   ["vulnhound monitor --interval 1d --notify -P acme"],
 ];
+
+const pushreachLines: [string, string?][] = [
+  ["scripts/collect.sh owner/repo cfg/"],
+  ["pushreach scan . --config cfg/ --format md"],
+  ["pushreach scan . --config cfg/ --fail-on high  ", "# CI gate"],
+  ["pushreach leakscan job.log --secrets values.json"],
+  ["pushreach leakscan job.log  ", "# blind mode"],
+];
+
+function RepoLink({ href, children }: { href: string; children: ReactNode }) {
+  return <a className="repo" href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
+}
 
 const RAIL = ["00", "01", "02", "03", "04", "05", "06"];
 const RAIL_TARGETS = ["#s-hero", "#s-about", "#s-ai", "#s-sec", "#s-conv", "#s-pap", "#s-contact"];
@@ -95,13 +107,13 @@ export default function Portfolio() {
                   <span className="t" key={t}>{t}</span>
                 ))}
               </div>
-              <p className="now" id="now"><span className="mono">Currently</span><span>Shipping VulnHound, presenting CloudEval-64 at IConSCEPT 2026, and working through OverTheWire Bandit.</span></p>
+              <p className="now" id="now"><span className="mono">Currently</span><span>Shipping VulnHound and PushReach, presenting CloudEval-64 at IConSCEPT 2026, and working through OverTheWire Bandit.</span></p>
             </div>
           </div>
         </section>
 
         {/* 02 — things I've built */}
-        <section id="s-ai" data-h="500">
+        <section id="s-ai" data-h="700">
           <div className="stage" id="ai">
             <div className="frame">
               <div className="sechead mono" id="aiHead">02 — Things I&apos;ve built</div>
@@ -109,7 +121,7 @@ export default function Portfolio() {
                 <article className="panel">
                   <div className="row mono"><span>Retrieval benchmark</span><span>Live on Streamlit</span></div>
                   <div className="shot"><img src="/images/graphrag.jpg" alt="GraphRAG-Sports dashboard" /></div>
-                  <h3 className="display">GraphRAG-Sports</h3>
+                  <h3 className="display"><RepoLink href={repos.graphrag}>GraphRAG-Sports</RepoLink></h3>
                   <p>LLM-only vs vector RAG vs GraphRAG on TigerGraph. On the IPL set GraphRAG answered 64% correctly with 137 context tokens; vector RAG needed 2,541 for 50%.</p>
                   <div className="foot"><span className="mono" style={{ color: "var(--muted)" }}>TigerGraph · FAISS · Gemini 2.5</span><span className="pill mono">209K entities</span></div>
                 </article>
@@ -125,7 +137,7 @@ export default function Portfolio() {
                     <rect x="2" y="138" width="250" height="24" style={{ stroke: "var(--accent)" }} />
                     <text x="12" y="154" stroke="none" style={{ fill: "var(--accent)" }}>ROOT CAUSE: shared state</text>
                   </svg>
-                  <h3 className="display">Heisentest</h3>
+                  <h3 className="display"><RepoLink href={repos.heisentest}>Heisentest</RepoLink></h3>
                   <p>Finds flaky Python tests and pins each one to a cause (ordering, time, parallelism, leaked state) by rerunning it under controlled conditions.</p>
                   <div className="foot"><span className="mono" style={{ color: "var(--muted)" }}>pytest · xdist · freezegun</span><span className="pill mono">Python 3.12</span></div>
                 </article>
@@ -138,9 +150,41 @@ export default function Portfolio() {
                     <rect x="372" y="60" width="80" height="50" /><text x="390" y="89" stroke="none" fill="currentColor">ALERT</text>
                     <path d="M82 85H120M212 85H250M332 85H370" />
                   </svg>
-                  <h3 className="display">AgriSense</h3>
+                  <h3 className="display">Plant Vision Rover</h3>
                   <p>A computer-vision pipeline that runs on an ESP32 in the field, no cloud round-trip.</p>
                   <div className="foot"><span className="mono" style={{ color: "var(--muted)" }}>ESP32 · computer vision</span><span className="pill mono">On-device</span></div>
+                </article>
+                <article className="panel">
+                  <div className="row mono"><span>LLM tooling</span><span>Built with a teammate</span></div>
+                  <svg width="456" height="170" viewBox="0 0 456 170" fill="none" stroke="currentColor" strokeWidth={1.5} fontFamily="var(--mono-f)" fontSize={11}>
+                    <rect x="2" y="60" width="96" height="50" /><text x="28" y="89" stroke="none" fill="currentColor">PROMPT</text>
+                    <rect x="150" y="60" width="110" height="50" style={{ stroke: "var(--accent)" }} /><text x="176" y="89" stroke="none" style={{ fill: "var(--accent)" }}>ESTIMATE</text>
+                    <rect x="330" y="14" width="122" height="38" /><text x="376" y="37" stroke="none" fill="currentColor">COST</text>
+                    <rect x="330" y="66" width="122" height="38" /><text x="376" y="89" stroke="none" fill="currentColor">RISK</text>
+                    <rect x="330" y="118" width="122" height="38" /><text x="373" y="141" stroke="none" fill="currentColor">SPLIT</text>
+                    <path d="M98 85H148M260 85H328M260 85C 296 85, 292 33, 328 33M260 85C 296 85, 292 137, 328 137" />
+                  </svg>
+                  <h3 className="display"><RepoLink href={repos.promptMeter}>PromptMeter</RepoLink></h3>
+                  <p>Estimates what a prompt will cost before you send it, scores how likely it is to hit a wall, and splits it into steps when that helps. Runs locally with no API key.</p>
+                  <div className="foot"><span className="mono" style={{ color: "var(--muted)" }}>Python stdlib · SQLite</span><span className="pill mono">Local-first</span></div>
+                </article>
+                <article className="panel">
+                  <div className="row mono"><span>Full-stack app</span><span>Web + mobile</span></div>
+                  <svg width="456" height="170" viewBox="0 0 456 170" fill="none" stroke="currentColor" strokeWidth={1.5} fontFamily="var(--mono-f)" fontSize={11}>
+                    {["CUSTOMER", "VENDOR", "AGENT", "ADMIN"].map((role, i) => (
+                      <g key={role}>
+                        <rect x="2" y={10 + i * 39} width="110" height="30" /><text x="14" y={29 + i * 39} stroke="none" fill="currentColor">{role}</text>
+                        <path d={`M112 ${25 + i * 39} C 150 ${25 + i * 39}, 146 84, 178 84`} />
+                      </g>
+                    ))}
+                    <rect x="180" y="59" width="110" height="50" style={{ stroke: "var(--accent)" }} /><text x="210" y="88" stroke="none" style={{ fill: "var(--accent)" }}>NEXT.JS</text>
+                    <rect x="342" y="30" width="110" height="40" /><text x="372" y="54" stroke="none" fill="currentColor">MONGODB</text>
+                    <rect x="342" y="98" width="110" height="40" /><text x="376" y="122" stroke="none" fill="currentColor">STRIPE</text>
+                    <path d="M290 78C 316 78, 316 50, 340 50M290 90C 316 90, 316 118, 340 118" />
+                  </svg>
+                  <h3 className="display"><RepoLink href={repos.vitGrocery}>VIT Grocery</RepoLink></h3>
+                  <p>Grocery delivery platform with separate customer, vendor, delivery-agent and admin roles, Stripe checkout and an Expo mobile app.</p>
+                  <div className="foot"><span className="mono" style={{ color: "var(--muted)" }}>Next.js · MongoDB · Expo</span><span className="pill mono">4 roles</span></div>
                 </article>
                 <article className="panel">
                   <div className="row mono"><span>Physics-informed ML</span><span>BAH 2026</span></div>
@@ -170,7 +214,7 @@ export default function Portfolio() {
                 </article>
               </div>
               <div className="aibar"><div className="fill" id="aiFill" /></div>
-              <div className="counter mono" id="aiCount">01 / 05</div>
+              <div className="counter mono" id="aiCount">01 / 07</div>
             </div>
           </div>
         </section>
@@ -192,14 +236,29 @@ export default function Portfolio() {
           <div className="sh rv"><div className="mono">03</div><h2 className="display">Security work</h2>
             <p>Most of this started as coursework or hackathons and kept going. Everything here runs against my own labs or deliberately vulnerable targets.</p></div>
 
+          <div className="case l7">
+            <div className="term rv">
+              <div className="bar"><i /><i /><i /><span>~/repo — pushreach</span></div>
+              {pushreachLines.map(([cmd, comment], i) => (
+                <div className="l" key={i}><span className="p">$</span> {cmd}{comment && <span className="c">{comment}</span>}</div>
+              ))}
+            </div>
+            <div className="rv">
+              <div className="tag mono">CI/CD security · Dec 2026 · Python</div>
+              <h3 className="display"><RepoLink href={repos.pushreach}>PushReach</RepoLink></h3>
+              <p>Answers two questions about a stolen maintainer token: which GitHub Actions secrets can it reach, and which values leaked into job logs past GitHub&apos;s masking? Checked against the December 2026 Redis CI compromise, it found all <b>10 of 10</b> secret names investigators published.</p>
+              <div className="chips mono">{["GitHub Actions", "13 log encodings", "Offline", "Defensive only"].map((c) => <span key={c}>{c}</span>)}</div>
+            </div>
+          </div>
+
           <div className="case l5">
             <div className="rv">
-              <div className="tag mono">Newest · Dec 2026 · Python</div>
-              <h3 className="display">VulnHound</h3>
+              <div className="tag mono">Recon pipeline · Dec 2026 · Python</div>
+              <h3 className="display"><RepoLink href={repos.vulnhound}>VulnHound</RepoLink></h3>
               <p>Runs fifteen recon and scanning tools as one pipeline. Every host is checked against scope before anything touches it, and findings land in one SQLite file per engagement, so reruns dedupe instead of piling up. Reports come out as Markdown, HTML, PDF or SARIF with OWASP, CVSS and EPSS/KEV attached.</p>
               <div className="chips mono">{["subfinder", "nuclei", "sqlmap", "ZAP", "MobSF", "+10", "85 tests"].map((c) => <span key={c}>{c}</span>)}</div>
             </div>
-            <div className="term rv" id="vhTerm">
+            <div className="term rv">
               <div className="bar"><i /><i /><i /><span>~/engagements — vulnhound</span></div>
               {vulnhoundLines.map(([cmd, comment], i) => (
                 <div className="l" key={i}><span className="p">$</span> {cmd}{comment && <span className="c">{comment}</span>}</div>
@@ -214,7 +273,7 @@ export default function Portfolio() {
             </div>
             <div className="rv">
               <div className="tag mono">MANET · ns-2 · patent pending</div>
-              <h3 className="display">BlackHole</h3>
+              <h3 className="display">MANET Blackhole Defense</h3>
               <p>A defence against black-hole nodes in AODV ad-hoc networks. The attacker is blacklisted on its first fake route reply, with no timers, thresholds or trust scores. In this run plain AODV delivered <b>0 of 214</b> packets; with the scheme, <b>215 of 215</b>.</p>
               <div className="chips mono"><span>ns-2.34</span><span>Docker, 26 patches</span><span>4 attacker models</span></div>
             </div>
@@ -223,7 +282,7 @@ export default function Portfolio() {
           <div className="case l5">
             <div className="rv">
               <div className="tag mono">Pentest report · Kali · Burp</div>
-              <h3 className="display">Juice Shop</h3>
+              <h3 className="display"><RepoLink href={repos.juiceShop}>Juice Shop Pentest</RepoLink></h3>
               <p>A manual assessment of OWASP Juice Shop: admin login bypass with <code>&apos; or 1=1--</code>, DOM XSS through an iframe payload, an exposed confidential document, and unhandled errors leaking internals. Each finding has a PoC, an OWASP mapping and a fix.</p>
               <div className="chips mono">{["A01", "A02", "A03", "A05", "11-page report"].map((c) => <span key={c}>{c}</span>)}</div>
             </div>
@@ -236,7 +295,7 @@ export default function Portfolio() {
           <div className="case l7" style={{ alignItems: "start" }}>
             <div className="rv">
               <div className="tag mono">Teaching lab · Flask · BCSE410L</div>
-              <h3 className="display">Meridian</h3>
+              <h3 className="display"><RepoLink href={repos.meridian}>Meridian Vuln Lab</RepoLink></h3>
               <p>A deliberately vulnerable staff portal for class demos. One environment flag flips every endpoint between the exploitable version and its fix, so the same payload can be replayed against both.</p>
               <pre className="code"><span className="k">if</span>{" VULN_MODE:\n    "}<span className="c"># CWE-89: string-built query, no parameterization.</span>{"\n    q = "}<span className="s">{`f"SELECT * FROM users WHERE username='{u}' AND password_md5='{md5(p)}'"`}</span>{"\n    row = conn.execute(q).fetchone()\n"}<span className="k">else</span>{":\n    "}<span className="c"># Secure: parameterized query, bcrypt verification.</span>{"\n    candidate = conn.execute("}<span className="s">&quot;SELECT * FROM users WHERE username=?&quot;</span>{", (u,)).fetchone()"}</pre>
             </div>
@@ -255,7 +314,7 @@ export default function Portfolio() {
             <div className="frame">
               <div className="lightHalf" id="lightHalf" />
               <div className="blend cvhead mono" id="cvHead">04 — Where the two meet</div>
-              <h2 className="blend cvtitle display" id="cvTitle">WARDEN</h2>
+              <h2 className="blend cvtitle display" id="cvTitle"><RepoLink href={repos.warden}>WARDEN</RepoLink></h2>
               <p className="blend cvsub" id="cvSub">Antivirus for autonomous AI agents. It catches a hijacked agent, proves the cause by replaying the session without the bad input, and won&apos;t deploy a fix nobody signed.</p>
               <div className="diagram">
               <svg className="blend cvsvg" width="1208" height="240" viewBox="0 0 1208 240" fill="none" stroke="#fff" strokeWidth={1.5} fontFamily="var(--mono-f)" fontSize={12}>
@@ -299,7 +358,7 @@ export default function Portfolio() {
               <div className="links mono" id="links">
                 <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
                 <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-                <a href={site.resume} download>Resume.pdf ↓</a>
+                {site.resume && <a href={site.resume} download>Resume.pdf ↓</a>}
               </div>
               <div className="meta bottom mono" id="cBottom"><span id="cClock">Chennai</span><span>© 2026 {site.name}</span></div>
             </div>

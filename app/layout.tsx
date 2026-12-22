@@ -32,7 +32,7 @@ const mono = localFont({
 export const metadata: Metadata = {
   title: "Abdullah Mustafa — AI & security",
   description:
-    "CS student at VIT Chennai building AI systems and the security tooling around them: WARDEN, VulnHound, GraphRAG-Sports and more.",
+    "CS student at VIT Chennai building AI systems and the security tooling around them: WARDEN, VulnHound, PushReach, GraphRAG-Sports and more.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

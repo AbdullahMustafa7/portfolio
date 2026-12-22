@@ -53,7 +53,7 @@ export function startScrollEngine() {
     abTop: $("#abTop"), abPara: $("#abPara"), cols: $$(".col"), toolChips: $$("#tools span"), now: $("#now"),
     aiHead: $("#aiHead"), track: $("#track"), panels: $$(".panel"), aiFill: $("#aiFill"), aiCount: $("#aiCount"),
     pvt: $("#pvt"), pv1: $("#pv1"), pv2: $("#pv2"), scan: $("#scan"), slices: $("#slices"),
-    rv: $$(".rv"), vhTerm: $("#vhTerm"), termLines: $$("#vhTerm .l"), jsStack: $("#jsStack"), ctf: $("#ctf"),
+    rv: $$(".rv"), terms: $$(".term").map((box) => ({ box, lines: Array.from(box.querySelectorAll<HTMLElement>(".l")) })), jsStack: $("#jsStack"), ctf: $("#ctf"),
     lightHalf: $("#lightHalf"), cvHead: $("#cvHead"), cvTitle: $("#cvTitle"), cvSub: $("#cvSub"),
     agent: $<SVGGElement>("#agent"), tools2: $<SVGGElement>("#tools2"), xmark: $<SVGGElement>("#xmark"),
     edges: ["#e0", "#e1", "#e2", "#e3", "#e4"].map((s) => $<SVGPathElement>(s)),
@@ -65,7 +65,8 @@ export function startScrollEngine() {
 
   let mode: "anim" | "static" = "anim";
   let rvTops: number[] = [];
-  let vhTermTop = 0, stackTop = 0, ctfTop = 0;
+  let termTops: number[] = [];
+  let stackTop = 0, ctfTop = 0;
   const t0 = performance.now();
   let raf = 0;
 
@@ -86,12 +87,12 @@ export function startScrollEngine() {
     // read positions without transforms applied
     el.rv.forEach((e) => { e.style.transform = ""; });
     rvTops = el.rv.map((e) => absTop(e));
-    vhTermTop = absTop(el.vhTerm); stackTop = absTop(el.jsStack); ctfTop = absTop(el.ctf);
+    termTops = el.terms.map((t) => absTop(t.box)); stackTop = absTop(el.jsStack); ctfTop = absTop(el.ctf);
   }
   function clearInline() {
     const touched: (HTMLElement | SVGElement)[] = [
       ...el.heroSpans, el.intro, el.heroBottom, el.heroTop, el.cue, el.abTop, el.abPara, ...el.cols, ...el.toolChips, el.now,
-      el.aiHead, el.track, el.pvt, el.pv1, el.scan, ...el.rv, ...el.termLines, ...(Array.from(el.jsStack.children) as HTMLElement[]),
+      el.aiHead, el.track, el.pvt, el.pv1, el.scan, ...el.rv, ...el.terms.flatMap((t) => t.lines), ...(Array.from(el.jsStack.children) as HTMLElement[]),
       el.cvHead, el.cvTitle, el.cvSub, el.agent, el.tools2, el.xmark, el.warden, el.evalline, el.praetor,
       el.cHead, el.email, el.cline, el.links, el.cBottom,
     ];
@@ -183,8 +184,10 @@ export function startScrollEngine() {
       const k = easeOut(clamp((vh * 0.95 - (rvTops[i] - sy)) / (vh * 0.35)));
       e.style.opacity = String(k); e.style.transform = `translateY(${(1 - k) * 50}px)`;
     });
-    const vt = vhTermTop - sy;
-    el.termLines.forEach((l, i) => { l.style.opacity = String(clamp((vh * 0.75 - vt) / 40 - i * 1.2)); });
+    el.terms.forEach((t, n) => {
+      const vt = termTops[n] - sy;
+      t.lines.forEach((l, i) => { l.style.opacity = String(clamp((vh * 0.75 - vt) / 40 - i * 1.2)); });
+    });
     const sp = clamp((vh - (stackTop - sy)) / (vh + 470));
     (el.jsStack.children[0] as HTMLElement).style.transform = `translateY(${(0.5 - sp) * 40}px)`;
     (el.jsStack.children[1] as HTMLElement).style.transform = `translateY(${(0.5 - sp) * -70}px) rotate(1.5deg)`;
